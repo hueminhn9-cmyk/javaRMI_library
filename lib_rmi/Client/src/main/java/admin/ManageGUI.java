@@ -1,7 +1,7 @@
 package admin;
 
 import admin.pages.*;
-import chat.ChatPanel;
+
 import common.model.*;
 import common.rmi.*;
 import patron.UIStyleHelper;
@@ -67,7 +67,7 @@ public class ManageGUI extends JFrame {
     private HoldManagePanel holdManagePanel;
     private NotifyManagePanel notifyManagePanel;
     private HistoryLogPanel historyLogPanel;
-    private ChatPanel chatPanel;
+
 
     private JPanel mainCardContainer;
     private CardLayout cardLayout;
@@ -217,7 +217,7 @@ public class ManageGUI extends JFrame {
         addNavButton("Đặt giữ sách (Holds)", UIStyleHelper.getIcon("/images/reading_24.png", 18, 18), 5);
         addNavButton("Thông báo hệ thống", UIStyleHelper.getIcon("/images/notification.png", 18, 18), 6);
         addNavButton("Lịch sử nhật ký", UIStyleHelper.getIcon("/images/history.png", 18, 18), 7);
-        addNavButton("Chat & Share file", UIStyleHelper.getIcon("/images/paper-plane.png", 18, 18), 8);
+
 
         JScrollPane sidebarScroll = new JScrollPane(sidebarNavPanel);
         sidebarScroll.setOpaque(false);
@@ -315,7 +315,7 @@ public class ManageGUI extends JFrame {
         holdManagePanel = new HoldManagePanel(controller);
         notifyManagePanel = new NotifyManagePanel(controller);
         historyLogPanel = new HistoryLogPanel(controller);
-        chatPanel = new ChatPanel("Admin");
+
 
         cardLayout = new CardLayout();
         mainCardContainer = new JPanel(cardLayout);
@@ -329,7 +329,7 @@ public class ManageGUI extends JFrame {
         mainCardContainer.add(holdManagePanel, "HOLD");
         mainCardContainer.add(notifyManagePanel, "NOTIFY");
         mainCardContainer.add(historyLogPanel, "HISTORY");
-        mainCardContainer.add(chatPanel, "CHAT");
+
 
         rightContainer.add(mainCardContainer, BorderLayout.CENTER);
 
@@ -381,15 +381,31 @@ public class ManageGUI extends JFrame {
         }
 
         switch (index) {
-            case 0 -> cardLayout.show(mainCardContainer, "BOOK");
-            case 1 -> cardLayout.show(mainCardContainer, "BOOK_COPY");
-            case 2 -> cardLayout.show(mainCardContainer, "CHECKOUT");
-            case 3 -> cardLayout.show(mainCardContainer, "PATRON");
-            case 4 -> cardLayout.show(mainCardContainer, "MASTER");
-            case 5 -> cardLayout.show(mainCardContainer, "HOLD");
-            case 6 -> cardLayout.show(mainCardContainer, "NOTIFY");
-            case 7 -> cardLayout.show(mainCardContainer, "HISTORY");
-            case 8 -> cardLayout.show(mainCardContainer, "CHAT");
+            case 0:
+                cardLayout.show(mainCardContainer, "BOOK");
+                break;
+            case 1:
+                cardLayout.show(mainCardContainer, "BOOK_COPY");
+                break;
+            case 2:
+                cardLayout.show(mainCardContainer, "CHECKOUT");
+                break;
+            case 3:
+                cardLayout.show(mainCardContainer, "PATRON");
+                break;
+            case 4:
+                cardLayout.show(mainCardContainer, "MASTER");
+                break;
+            case 5:
+                cardLayout.show(mainCardContainer, "HOLD");
+                break;
+            case 6:
+                cardLayout.show(mainCardContainer, "NOTIFY");
+                break;
+            case 7:
+                cardLayout.show(mainCardContainer, "HISTORY");
+                break;
+
         }
     }
 

@@ -1,9 +1,9 @@
 package server.rmi;
 
 import common.rmi.*;
-import server.db.ChatDAO;
-import server.tcp.TCPChatServer;
-import server.tcp.TCPFileServer;
+
+
+
 import java.net.MalformedURLException;
 import java.net.UnknownHostException;
 import java.rmi.Naming;
@@ -26,12 +26,12 @@ public class RMIServer {
             System.out.println(">>>>> INFO: RMI Server started !");
             System.out.println("rmi://" + Config.IP_SERVER + ":" + Config.PORT_SERVER + "/api");
 
-            // Auto-initialize MySQL chat_history table
-            ChatDAO.createTableIfNotExists();
 
-            // Start Multi-Machine TCP Chat Server (Port 7777) & File Server (Port 8888)
-            TCPChatServer.startServer();
-            TCPFileServer.startServer();
+
+
+
+
+
 
         } catch (RemoteException e) {
             e.printStackTrace();

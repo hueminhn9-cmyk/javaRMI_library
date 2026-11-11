@@ -1,6 +1,6 @@
 package patron;
 
-import chat.ChatPanel;
+
 import common.model.*;
 import common.rmi.*;
 import patron.pages.HomePagePanel;
@@ -26,7 +26,7 @@ public class ClientGUI extends JFrame {
     private SearchPagePanel searchPagePanel;
     private ReturnPagePanel returnPagePanel;
     private ProfilePagePanel profilePagePanel;
-    private ChatPanel chatPanel;
+
 
     private JPanel mainCardContainer;
     private CardLayout cardLayout;
@@ -169,7 +169,7 @@ public class ClientGUI extends JFrame {
         addNavButton("Tra cứu & Mượn sách", UIStyleHelper.getIcon("/images/search.png", 18, 18), 1);
         addNavButton("Trả sách & Gia hạn", UIStyleHelper.getIcon("/images/reading_24.png", 18, 18), 2);
         addNavButton("Hồ sơ độc giả", UIStyleHelper.getIcon("/images/setting.png", 18, 18), 3);
-        addNavButton("Trò chuyện & File", UIStyleHelper.getIcon("/images/chat.png", 18, 18), 4);
+
 
         leftSidebar.add(sidebarNavPanel, BorderLayout.CENTER);
 
@@ -246,7 +246,7 @@ public class ClientGUI extends JFrame {
         searchPagePanel = new SearchPagePanel(patron, controller);
         returnPagePanel = new ReturnPagePanel(patron, controller);
         profilePagePanel = new ProfilePagePanel(patron, controller);
-        chatPanel = new ChatPanel(patron != null ? patron.getEmail() : "Patron");
+
 
         cardLayout = new CardLayout();
         mainCardContainer = new JPanel(cardLayout);
@@ -256,7 +256,7 @@ public class ClientGUI extends JFrame {
         mainCardContainer.add(searchPagePanel, "SEARCH");
         mainCardContainer.add(returnPagePanel, "RETURN");
         mainCardContainer.add(profilePagePanel, "PROFILE");
-        mainCardContainer.add(chatPanel, "CHAT");
+
 
         rightContainer.add(mainCardContainer, BorderLayout.CENTER);
 
@@ -287,11 +287,19 @@ public class ClientGUI extends JFrame {
         }
 
         switch (index) {
-            case 0 -> cardLayout.show(mainCardContainer, "HOME");
-            case 1 -> cardLayout.show(mainCardContainer, "SEARCH");
-            case 2 -> cardLayout.show(mainCardContainer, "RETURN");
-            case 3 -> cardLayout.show(mainCardContainer, "PROFILE");
-            case 4 -> cardLayout.show(mainCardContainer, "CHAT");
+            case 0:
+                cardLayout.show(mainCardContainer, "HOME");
+                break;
+            case 1:
+                cardLayout.show(mainCardContainer, "SEARCH");
+                break;
+            case 2:
+                cardLayout.show(mainCardContainer, "RETURN");
+                break;
+            case 3:
+                cardLayout.show(mainCardContainer, "PROFILE");
+                break;
+
         }
     }
 

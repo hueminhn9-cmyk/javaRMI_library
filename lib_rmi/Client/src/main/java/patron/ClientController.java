@@ -2,7 +2,7 @@ package patron;
 
 import common.model.*;
 import common.rmi.*;
-import common.chat.*;
+
 import javax.swing.*;
 import java.net.MalformedURLException;
 import java.rmi.Naming;
@@ -12,9 +12,11 @@ import java.rmi.RemoteException;
 public class ClientController {
     LibraryRemote libraryRemote;
     ClientInterface callbackObj;
+
     public ClientController() {
         try {
-            libraryRemote = (LibraryRemote) Naming.lookup("rmi://" + Config.IP_SERVER + ":" + Config.PORT_SERVER + "/api");
+            libraryRemote = (LibraryRemote) Naming
+                    .lookup("rmi://" + Config.IP_SERVER + ":" + Config.PORT_SERVER + "/api");
 
             // register for callback
         } catch (NotBoundException e) {
@@ -28,9 +30,11 @@ public class ClientController {
             throw new RuntimeException(e);
         }
     }
+
     public ClientController(ClientInterface client) {
         try {
-            libraryRemote = (LibraryRemote) Naming.lookup("rmi://" + Config.IP_SERVER + ":" + Config.PORT_SERVER + "/api");
+            libraryRemote = (LibraryRemote) Naming
+                    .lookup("rmi://" + Config.IP_SERVER + ":" + Config.PORT_SERVER + "/api");
 
             // register for callback
             callbackObj = client;
@@ -52,20 +56,25 @@ public class ClientController {
     public Response loginClient(Patron patron) throws RemoteException {
         return libraryRemote.loginClient(patron);
     }
+
     public Response registerClient(Patron patron) throws RemoteException {
         return libraryRemote.createPatron(patron, false);
     }
+
     public Response getNotificationByPatronId(int patron_id) throws RemoteException {
         return libraryRemote.getNotification(patron_id);
     }
+
     public Response getBookForSearchController() throws RemoteException {
         Response response = libraryRemote.getBooksForSearch();
         return response;
     }
+
     public Response getCheckoutsClient(int patron_id) throws RemoteException {
         Response response = libraryRemote.getCheckoutsClient(patron_id);
         return response;
     }
+
     public Response clientBorrowBookCopy(Checkout checkout) throws RemoteException {
         Response response = libraryRemote.createCheckout(checkout, false);
         return response;
@@ -76,7 +85,7 @@ public class ClientController {
     }
 
     public Response clientReturnBookCopy(int checkout_id) throws RemoteException {
-        Response response = libraryRemote.deleteCheckout(checkout_id,false);
+        Response response = libraryRemote.deleteCheckout(checkout_id, false);
         return response;
     }
 
@@ -84,4 +93,3 @@ public class ClientController {
         return libraryRemote.updatePatron(patron, false);
     }
 }
-

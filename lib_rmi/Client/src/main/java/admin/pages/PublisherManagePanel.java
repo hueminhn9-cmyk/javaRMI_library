@@ -3,7 +3,7 @@ package admin.pages;
 import admin.ManagerController;
 import common.model.*;
 import common.rmi.*;
-import common.chat.*;
+
 
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
