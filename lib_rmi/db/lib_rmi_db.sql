@@ -11,7 +11,7 @@
  Target Server Version : 80403 (8.4.3)
  File Encoding         : 65001
 
- Date: 19/12/2026 17:42:43
+ Date: 19/12/2026 18:07:41
 */
 
 SET NAMES utf8mb4;
@@ -25,7 +25,7 @@ CREATE TABLE `author`  (
   `id` int NOT NULL AUTO_INCREMENT,
   `name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 16 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 18 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of author
@@ -45,6 +45,8 @@ INSERT INTO `author` VALUES (12, 'Stephen R. Covey');
 INSERT INTO `author` VALUES (13, 'AZA');
 INSERT INTO `author` VALUES (14, 'BBBx');
 INSERT INTO `author` VALUES (15, 'AAA');
+INSERT INTO `author` VALUES (16, 't1');
+INSERT INTO `author` VALUES (17, 't2');
 
 -- ----------------------------
 -- Table structure for book
@@ -57,7 +59,7 @@ CREATE TABLE `book`  (
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `FK_book_category_idx`(`category_id` ASC) USING BTREE,
   CONSTRAINT `FK_book_category` FOREIGN KEY (`category_id`) REFERENCES `category` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE = InnoDB AUTO_INCREMENT = 23 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 25 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of book
@@ -80,7 +82,8 @@ INSERT INTO `book` VALUES (17, 'AAA', 1);
 INSERT INTO `book` VALUES (18, 'BBB', 7);
 INSERT INTO `book` VALUES (19, 'Lập trình mạng', 1);
 INSERT INTO `book` VALUES (20, 'JAVA', 1);
-INSERT INTO `book` VALUES (22, 'Lap trinh mang', 1);
+INSERT INTO `book` VALUES (23, 'Test1', 1);
+INSERT INTO `book` VALUES (24, 'Test2', 1);
 
 -- ----------------------------
 -- Table structure for book_author
@@ -114,9 +117,10 @@ INSERT INTO `book_author` VALUES (10, 9);
 INSERT INTO `book_author` VALUES (11, 10);
 INSERT INTO `book_author` VALUES (15, 12);
 INSERT INTO `book_author` VALUES (17, 13);
-INSERT INTO `book_author` VALUES (22, 13);
 INSERT INTO `book_author` VALUES (18, 14);
 INSERT INTO `book_author` VALUES (19, 15);
+INSERT INTO `book_author` VALUES (23, 16);
+INSERT INTO `book_author` VALUES (24, 17);
 
 -- ----------------------------
 -- Table structure for book_copy
@@ -132,7 +136,7 @@ CREATE TABLE `book_copy`  (
   INDEX `FK_bc_published_idx`(`published_id` ASC) USING BTREE,
   CONSTRAINT `FK_bc_book` FOREIGN KEY (`book_id`) REFERENCES `book` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `FK_bc_published` FOREIGN KEY (`published_id`) REFERENCES `published` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE = InnoDB AUTO_INCREMENT = 21 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 23 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of book_copy
@@ -156,6 +160,8 @@ INSERT INTO `book_copy` VALUES (17, 2000, 18, 3);
 INSERT INTO `book_copy` VALUES (18, 2000, 19, 1);
 INSERT INTO `book_copy` VALUES (19, 2001, 19, 1);
 INSERT INTO `book_copy` VALUES (20, 2000, 1, 1);
+INSERT INTO `book_copy` VALUES (21, 2006, 23, 1);
+INSERT INTO `book_copy` VALUES (22, 2010, 24, 1);
 
 -- ----------------------------
 -- Table structure for category
@@ -245,7 +251,7 @@ CREATE TABLE `checkout`  (
   INDEX `FK_checkout_book_copy_idx`(`book_copy_id` ASC) USING BTREE,
   CONSTRAINT `FK_checkout_book_copy` FOREIGN KEY (`book_copy_id`) REFERENCES `book_copy` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `FK_checkout_patron` FOREIGN KEY (`patron_id`) REFERENCES `patron_account` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE = InnoDB AUTO_INCREMENT = 31 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 33 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of checkout
@@ -258,6 +264,7 @@ INSERT INTO `checkout` VALUES (24, '2026-09-23 21:16:13', '2026-09-30 21:16:13',
 INSERT INTO `checkout` VALUES (27, '2026-09-24 10:29:45', '2026-10-01 10:29:45', 0, 2, 11);
 INSERT INTO `checkout` VALUES (28, '2026-09-24 10:33:08', '2026-10-01 10:33:08', 0, 6, 18);
 INSERT INTO `checkout` VALUES (29, '2026-09-24 10:36:59', '2026-10-01 10:36:59', 0, 2, 19);
+INSERT INTO `checkout` VALUES (31, '2026-12-19 17:54:48', '2026-12-26 17:54:48', 0, 2, 21);
 
 -- ----------------------------
 -- Table structure for db_log
@@ -269,7 +276,7 @@ CREATE TABLE `db_log`  (
   `action` enum('INSERT','UPDATE','DELETE') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `timestamp` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 94 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 101 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of db_log
@@ -367,6 +374,13 @@ INSERT INTO `db_log` VALUES (90, 'book_copy', 'INSERT', '2026-09-24 13:41:51');
 INSERT INTO `db_log` VALUES (91, 'book', 'INSERT', '2026-12-19 17:24:58');
 INSERT INTO `db_log` VALUES (92, 'book', 'DELETE', '2026-12-19 17:25:08');
 INSERT INTO `db_log` VALUES (93, 'book', 'INSERT', '2026-12-19 17:25:27');
+INSERT INTO `db_log` VALUES (94, 'book', 'DELETE', '2026-12-19 17:51:51');
+INSERT INTO `db_log` VALUES (95, 'author', 'INSERT', '2026-12-19 17:52:47');
+INSERT INTO `db_log` VALUES (96, 'book', 'INSERT', '2026-12-19 17:52:50');
+INSERT INTO `db_log` VALUES (97, 'book_copy', 'INSERT', '2026-12-19 17:53:46');
+INSERT INTO `db_log` VALUES (98, 'author', 'INSERT', '2026-12-19 17:54:02');
+INSERT INTO `db_log` VALUES (99, 'book', 'INSERT', '2026-12-19 17:54:07');
+INSERT INTO `db_log` VALUES (100, 'book_copy', 'INSERT', '2026-12-19 17:54:38');
 
 -- ----------------------------
 -- Table structure for hold
@@ -403,7 +417,7 @@ CREATE TABLE `log`  (
   `time_start` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `time_end` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 12 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of log
