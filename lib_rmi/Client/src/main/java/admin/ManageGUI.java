@@ -7,7 +7,6 @@ import common.rmi.*;
 import patron.UIStyleHelper;
 
 import javax.swing.*;
-import javax.swing.border.MatteBorder;
 import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -26,12 +25,19 @@ public class ManageGUI extends JFrame {
                 if (notify == NOTIFY.UPDATE_BOOK && bookManagePanel != null) {
                     bookManagePanel.showTableBook();
                     if (bookCopyManagePanel != null) bookCopyManagePanel.showDataComboBoxBooks();
+                    if (checkoutManagePanel != null) checkoutManagePanel.showDataComboBoxBookCopies();
+                    if (holdManagePanel != null) holdManagePanel.showDataComboBoxBookCopies();
                 }
                 if ((notify == NOTIFY.UPDATE_BOOK_COPY || notify == NOTIFY.UPDATE_CHECKOUT || notify == NOTIFY.CLIENT_UPDATE_CHECKOUT) && bookCopyManagePanel != null) {
                     bookCopyManagePanel.showTableBookCopy();
+                    if (checkoutManagePanel != null) checkoutManagePanel.showDataComboBoxBookCopies();
+                    if (holdManagePanel != null) holdManagePanel.showDataComboBoxBookCopies();
                 }
                 if ((notify == NOTIFY.UPDATE_CHECKOUT || notify == NOTIFY.CLIENT_UPDATE_CHECKOUT) && checkoutManagePanel != null) {
                     checkoutManagePanel.showTableCheckout();
+                }
+                if (notify == NOTIFY.UPDATE_HOLD && holdManagePanel != null) {
+                    holdManagePanel.showTableHold();
                 }
                 if (notify == NOTIFY.UPDATE_AUTHOR && authorManagePanel != null) {
                     authorManagePanel.showTableAuthor();
@@ -47,6 +53,15 @@ public class ManageGUI extends JFrame {
                 }
                 if (notify == NOTIFY.UPDATE_NOTIFICATION && notifyManagePanel != null) {
                     notifyManagePanel.showTableNotification();
+                }
+                if ((notify == NOTIFY.UPDATE_PATRON || notify == NOTIFY.REGISTER) && patronManagePanel != null) {
+                    patronManagePanel.showTablePatrons();
+                    if (checkoutManagePanel != null) checkoutManagePanel.showDataComboBoxPatrons();
+                    if (holdManagePanel != null) holdManagePanel.showDataComboBoxPatrons();
+                    if (notifyManagePanel != null) notifyManagePanel.showDataComboBoxPatrons();
+                }
+                if (notify == NOTIFY.UPDATE_HISTORY && historyLogPanel != null) {
+                    historyLogPanel.showTableHistory();
                 }
             });
         }
@@ -67,7 +82,6 @@ public class ManageGUI extends JFrame {
     private HoldManagePanel holdManagePanel;
     private NotifyManagePanel notifyManagePanel;
     private HistoryLogPanel historyLogPanel;
-
 
     private JPanel mainCardContainer;
     private CardLayout cardLayout;
@@ -96,6 +110,11 @@ public class ManageGUI extends JFrame {
 
         try {
             controller = new ManagerController(new ClientImpl());
+            if (loggedUser != null && loggedUser.getEmail() != null) {
+                controller.setOwnerUsername(loggedUser.getEmail());
+            } else if (customUsername != null && !customUsername.trim().isEmpty()) {
+                controller.setOwnerUsername(customUsername);
+            }
         } catch (RemoteException e) {
             throw new RuntimeException(e);
         }
@@ -175,7 +194,7 @@ public class ManageGUI extends JFrame {
 
         JLabel lblGreeting = new JLabel("Xin chào,");
         lblGreeting.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        lblGreeting.setForeground(new Color(148, 163, 184)); // Slate gray
+        lblGreeting.setForeground(new Color(148, 163, 184));
 
         JLabel lblUserName = new JLabel(nameDisplay);
         lblUserName.setFont(new Font("Segoe UI", Font.BOLD, 13));
@@ -183,7 +202,7 @@ public class ManageGUI extends JFrame {
 
         JLabel lblStatus = new JLabel("● Online (" + roleDisplay + ")");
         lblStatus.setFont(new Font("Segoe UI", Font.PLAIN, 11));
-        lblStatus.setForeground(new Color(34, 197, 94)); // Green status
+        lblStatus.setForeground(new Color(34, 197, 94));
 
         userGreetingCard.add(lblGreeting);
         userGreetingCard.add(Box.createVerticalStrut(3));
@@ -208,7 +227,6 @@ public class ManageGUI extends JFrame {
         sidebarNavPanel.setOpaque(false);
         sidebarNavPanel.setBorder(BorderFactory.createEmptyBorder(4, 0, 4, 0));
 
-        // Create Navigation Items with Clean PNG Icons
         addNavButton("Đầu sách (Titles)", UIStyleHelper.getIcon("/images/book.png", 18, 18), 0);
         addNavButton("Bản sao sách", UIStyleHelper.getIcon("/images/stack-of-books.png", 18, 18), 1);
         addNavButton("Mượn / Trả (Circulation)", UIStyleHelper.getIcon("/images/checked.png", 18, 18), 2);
@@ -217,7 +235,6 @@ public class ManageGUI extends JFrame {
         addNavButton("Đặt giữ sách (Holds)", UIStyleHelper.getIcon("/images/reading_24.png", 18, 18), 5);
         addNavButton("Thông báo hệ thống", UIStyleHelper.getIcon("/images/notification.png", 18, 18), 6);
         addNavButton("Lịch sử nhật ký", UIStyleHelper.getIcon("/images/history.png", 18, 18), 7);
-
 
         JScrollPane sidebarScroll = new JScrollPane(sidebarNavPanel);
         sidebarScroll.setOpaque(false);
@@ -235,12 +252,22 @@ public class ManageGUI extends JFrame {
         JButton btnSettings = createIconButton("Cài đặt", UIStyleHelper.getIcon("/images/setting.png", 16, 16));
         JButton btnRefresh = createIconButton("Làm mới", UIStyleHelper.getIcon("/images/refresh.png", 16, 16));
         btnRefresh.addActionListener(e -> {
+            if (bookManagePanel != null) bookManagePanel.showTableBook();
             if (bookCopyManagePanel != null) bookCopyManagePanel.showTableBookCopy();
             if (checkoutManagePanel != null) checkoutManagePanel.showTableCheckout();
+            if (patronManagePanel != null) patronManagePanel.showTablePatrons();
+            if (holdManagePanel != null) holdManagePanel.showTableHold();
+            if (notifyManagePanel != null) notifyManagePanel.showTableNotification();
+            if (historyLogPanel != null) historyLogPanel.showTableHistory();
         });
 
         JButton btnLogout = createIconButton("Đăng xuất", UIStyleHelper.getIcon("/images/exit.png", 16, 16));
         btnLogout.addActionListener(e -> {
+            try {
+                if (controller != null) controller.exit();
+            } catch (RemoteException ex) {
+                ex.printStackTrace();
+            }
             this.dispose();
             new patron.LoginGUI().setVisible(true);
         });
@@ -263,7 +290,6 @@ public class ManageGUI extends JFrame {
         headerBar.setPreferredSize(new Dimension(0, 52));
         headerBar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(226, 232, 240)));
 
-        // Header Left: Hamburger Toggle + System Title
         JPanel headerLeft = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 12));
         headerLeft.setOpaque(false);
 
@@ -272,7 +298,7 @@ public class ManageGUI extends JFrame {
         btnToggleSidebar.setForeground(new Color(71, 85, 105));
         btnToggleSidebar.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
-        JLabel titleLabel = new JLabel("VKU LIBRARY MANAGEMENT SYSTEM - ADMIN DASHBOARD");
+        JLabel titleLabel = new JLabel("VKU LIBRARY MANAGEMENT SYSTEM - ADMIN DASHBOARD (" + Config.IP_SERVER + ":" + Config.PORT_SERVER + ")");
         titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 15));
         titleLabel.setForeground(new Color(30, 41, 59));
 
@@ -281,7 +307,6 @@ public class ManageGUI extends JFrame {
 
         headerBar.add(headerLeft, BorderLayout.WEST);
 
-        // Header Right: Status Badge & User Info
         JPanel headerRight = new JPanel(new FlowLayout(FlowLayout.RIGHT, 15, 10));
         headerRight.setOpaque(false);
 
@@ -316,7 +341,6 @@ public class ManageGUI extends JFrame {
         notifyManagePanel = new NotifyManagePanel(controller);
         historyLogPanel = new HistoryLogPanel(controller);
 
-
         cardLayout = new CardLayout();
         mainCardContainer = new JPanel(cardLayout);
         mainCardContainer.setBackground(UIStyleHelper.COLOR_BG_MAIN);
@@ -329,7 +353,6 @@ public class ManageGUI extends JFrame {
         mainCardContainer.add(holdManagePanel, "HOLD");
         mainCardContainer.add(notifyManagePanel, "NOTIFY");
         mainCardContainer.add(historyLogPanel, "HISTORY");
-
 
         rightContainer.add(mainCardContainer, BorderLayout.CENTER);
 
@@ -373,6 +396,9 @@ public class ManageGUI extends JFrame {
 
     private void selectNavTab(int index) {
         if (index < 0 || index >= navButtons.size()) return;
+        if (currentSelectedIndex != -1 && currentSelectedIndex != index && controller != null) {
+            controller.releaseCurrentLock();
+        }
         currentSelectedIndex = index;
 
         for (int i = 0; i < navButtons.size(); i++) {
@@ -405,7 +431,6 @@ public class ManageGUI extends JFrame {
             case 7:
                 cardLayout.show(mainCardContainer, "HISTORY");
                 break;
-
         }
     }
 
@@ -421,4 +446,3 @@ public class ManageGUI extends JFrame {
         return btn;
     }
 }
-

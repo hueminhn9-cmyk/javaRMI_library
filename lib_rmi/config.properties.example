@@ -1,0 +1,23 @@
+# Cấu hình mẫu cho chế độ 2 máy / 2 RMI Server đồng bộ qua lại
+# Copy file này thành config.properties trên từng máy và điền đúng IP LAN
+
+# Máy A (ví dụ IP LAN: 192.168.1.10)
+IP_SERVER=192.168.1.10
+PORT_SERVER=1235
+
+# Máy B (Server đối tác đồng bộ - ví dụ IP LAN: 192.168.1.20)
+# Để trống IP_SERVER_2 nếu chỉ chạy 1 server độc lập
+IP_SERVER_2=192.168.1.20
+PORT_SERVER_2=1234
+
+# (Tùy chọn) IP LAN của máy Client nếu Client nằm khác máy với Server
+# IP_CLIENT=192.168.1.10
+
+# Cấu hình MySQL cục bộ trên từng máy
+IP_DB=localhost
+PORT_DB=3306
+NAME_DB=lib_rmi_db
+USER_DB=root
+PASSWORD_DB=
+
+DAY_FOR_BORROW=7

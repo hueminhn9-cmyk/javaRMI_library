@@ -109,6 +109,17 @@ public class PublisherManagePanel extends JPanel {
 
         tf_search_Published = new JTextField(25);
         styleTextField(tf_search_Published);
+        tf_search_Published.getDocument().addDocumentListener(new DocumentListener() {
+            @Override public void insertUpdate(DocumentEvent e) { applySearch(tf_search_Published.getText()); }
+            @Override public void removeUpdate(DocumentEvent e) { applySearch(tf_search_Published.getText()); }
+            @Override public void changedUpdate(DocumentEvent e) { applySearch(tf_search_Published.getText()); }
+            private void applySearch(String str) {
+                if (sorter != null) {
+                    if (str == null || str.isEmpty()) sorter.setRowFilter(null);
+                    else sorter.setRowFilter(RowFilter.regexFilter("(?i)" + str));
+                }
+            }
+        });
         searchBar.add(searchIcon);
         searchBar.add(tf_search_Published);
 
@@ -133,20 +144,12 @@ public class PublisherManagePanel extends JPanel {
             if (response != null && response.getData() instanceof DefaultTableModel) {
                 DefaultTableModel model = (DefaultTableModel) response.getData();
                 sorter = new TableRowSorter<>(model);
-                tbl_Published.setRowSorter(sorter);
-
-                tf_search_Published.getDocument().addDocumentListener(new DocumentListener() {
-                    @Override public void insertUpdate(DocumentEvent e) { search(tf_search_Published.getText()); }
-                    @Override public void removeUpdate(DocumentEvent e) { search(tf_search_Published.getText()); }
-                    @Override public void changedUpdate(DocumentEvent e) { search(tf_search_Published.getText()); }
-
-                    private void search(String str) {
-                        if (str.length() == 0) sorter.setRowFilter(null);
-                        else sorter.setRowFilter(RowFilter.regexFilter("(?i)" + str));
-                    }
-                });
-
                 tbl_Published.setModel(model);
+                tbl_Published.setRowSorter(sorter);
+                String currentSearch = tf_search_Published.getText();
+                if (currentSearch != null && !currentSearch.isEmpty()) {
+                    sorter.setRowFilter(RowFilter.regexFilter("(?i)" + currentSearch));
+                }
                 tbl_Published.getTableHeader().setDefaultRenderer(new CustomHeaderRenderer());
                 tbl_Published.setRowHeight(32);
                 tbl_Published.setDefaultEditor(Object.class, null);
@@ -166,7 +169,18 @@ public class PublisherManagePanel extends JPanel {
             int modelRow = tbl_Published.convertRowIndexToModel(selectedRow);
             DefaultTableModel model = (DefaultTableModel) tbl_Published.getModel();
 
-            tf_ID_Published.setText(String.valueOf(model.getValueAt(modelRow, 0)));
+            int pubId = Integer.parseInt(String.valueOf(model.getValueAt(modelRow, 0)));
+            if (!controller.acquireLock(this, "published", pubId)) {
+                tf_ID_Published.setText("");
+                tf_name_Published.setText("");
+                btn_update_Published.setEnabled(false);
+                btn_delete_Published.setEnabled(false);
+                return;
+            }
+            btn_update_Published.setEnabled(true);
+            btn_delete_Published.setEnabled(true);
+
+            tf_ID_Published.setText(String.valueOf(pubId));
             tf_name_Published.setText(String.valueOf(model.getValueAt(modelRow, 1)));
         }
     }
@@ -241,8 +255,11 @@ public class PublisherManagePanel extends JPanel {
     }
 
     private void btn_refresh_PublishedActionPerformed() {
+        controller.releaseCurrentLock();
         tf_ID_Published.setText("");
         tf_name_Published.setText("");
+        btn_update_Published.setEnabled(true);
+        btn_delete_Published.setEnabled(true);
         showTablePublished();
     }
 

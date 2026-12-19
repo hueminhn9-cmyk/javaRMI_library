@@ -50,6 +50,17 @@ public class HistoryLogPanel extends JPanel {
         tf_search_History.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         tf_search_History.setPreferredSize(new Dimension(240, 38));
         tf_search_History.setMargin(new Insets(4, 8, 4, 8));
+        tf_search_History.getDocument().addDocumentListener(new DocumentListener() {
+            @Override public void insertUpdate(DocumentEvent e) { applySearch(tf_search_History.getText()); }
+            @Override public void removeUpdate(DocumentEvent e) { applySearch(tf_search_History.getText()); }
+            @Override public void changedUpdate(DocumentEvent e) { applySearch(tf_search_History.getText()); }
+            private void applySearch(String str) {
+                if (sorter != null) {
+                    if (str == null || str.isEmpty()) sorter.setRowFilter(null);
+                    else sorter.setRowFilter(RowFilter.regexFilter("(?i)" + str));
+                }
+            }
+        });
 
         btn_refresh_History = new JButton("Làm Mới");
         btn_refresh_History.setUI(new javax.swing.plaf.basic.BasicButtonUI());
@@ -87,27 +98,19 @@ public class HistoryLogPanel extends JPanel {
             if (response != null && response.getData() instanceof DefaultTableModel) {
                 DefaultTableModel model = (DefaultTableModel) response.getData();
                 sorter = new TableRowSorter<>(model);
-                tbl_History.setRowSorter(sorter);
-
-                tf_search_History.getDocument().addDocumentListener(new DocumentListener() {
-                    @Override public void insertUpdate(DocumentEvent e) { search(tf_search_History.getText()); }
-                    @Override public void removeUpdate(DocumentEvent e) { search(tf_search_History.getText()); }
-                    @Override public void changedUpdate(DocumentEvent e) { search(tf_search_History.getText()); }
-
-                    private void search(String str) {
-                        if (str.length() == 0) sorter.setRowFilter(null);
-                        else sorter.setRowFilter(RowFilter.regexFilter("(?i)" + str));
-                    }
-                });
-
                 tbl_History.setModel(model);
+                tbl_History.setRowSorter(sorter);
+                String currentSearch = tf_search_History.getText();
+                if (currentSearch != null && !currentSearch.isEmpty()) {
+                    sorter.setRowFilter(RowFilter.regexFilter("(?i)" + currentSearch));
+                }
                 tbl_History.getTableHeader().setDefaultRenderer(new CustomHeaderRenderer());
                 tbl_History.setFont(new Font("Segoe UI", Font.PLAIN, 13));
                 tbl_History.setRowHeight(34);
                 tbl_History.setDefaultEditor(Object.class, null);
                 TableColumn indexColumn = tbl_History.getColumnModel().getColumn(0);
                 indexColumn.setCellRenderer(new CenteredTableCellRenderer());
-                indexColumn.setMaxWidth(80);
+                indexColumn.setMaxWidth(150);
                 sp_History.setViewportView(tbl_History);
             }
         } catch (RemoteException e) {

@@ -2,8 +2,6 @@ package admin.pages;
 
 import admin.ManagerController;
 import common.model.*;
-import common.rmi.*;
-
 
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
@@ -29,7 +27,9 @@ public class PatronManagePanel extends JPanel {
     private JCheckBox checkBox_Patron;
     private JComboBox<String> cb_role_Patron;
 
+    private JButton btn_create_Patron;
     private JButton btn_update_Patron;
+    private JButton btn_delete_Patron;
     private JButton btn_refresh_Patron;
     private JButton btn_send;
 
@@ -76,6 +76,7 @@ public class PatronManagePanel extends JPanel {
         styleTextField(tf_pass_Patron);
 
         checkBox_Patron = new JCheckBox("Kích hoạt / Hoạt động");
+        checkBox_Patron.setSelected(true);
         checkBox_Patron.setFont(new Font("Segoe UI", Font.BOLD, 13));
         checkBox_Patron.setForeground(new Color(30, 41, 59));
 
@@ -105,11 +106,17 @@ public class PatronManagePanel extends JPanel {
         gbc.gridx = 0; gbc.gridy = 6; formCard.add(createLabel("Vai Trò (Role):"), gbc);
         gbc.gridx = 1; formCard.add(cb_role_Patron, gbc);
 
-        JPanel btnPanel = new JPanel(new GridLayout(2, 2, 10, 10));
+        JPanel btnPanel = new JPanel(new GridLayout(3, 2, 10, 10));
         btnPanel.setBorder(BorderFactory.createEmptyBorder(15, 0, 10, 0));
+
+        btn_create_Patron = createBtn("Thêm Mới", new Color(22, 163, 74), "/images/add.png");
+        btn_create_Patron.addActionListener(e -> btn_create_PatronActionPerformed());
 
         btn_update_Patron = createBtn("Cập Nhật", new Color(37, 99, 235), "/images/edit.png");
         btn_update_Patron.addActionListener(e -> btn_update_PatronActionPerformed());
+
+        btn_delete_Patron = createBtn("Xóa", new Color(220, 38, 38), "/images/bin.png");
+        btn_delete_Patron.addActionListener(e -> btn_delete_PatronActionPerformed());
 
         btn_refresh_Patron = createBtn("Làm Mới", new Color(75, 85, 99), "/images/refresh.png");
         btn_refresh_Patron.addActionListener(e -> btn_refresh_PatronActionPerformed());
@@ -117,7 +124,9 @@ public class PatronManagePanel extends JPanel {
         btn_send = createBtn("Gửi TB", new Color(139, 92, 246), "/images/paper-plane.png");
         btn_send.addActionListener(e -> btn_sendActionPerformed());
 
+        btnPanel.add(btn_create_Patron);
         btnPanel.add(btn_update_Patron);
+        btnPanel.add(btn_delete_Patron);
         btnPanel.add(btn_refresh_Patron);
         btnPanel.add(btn_send);
 
@@ -132,7 +141,7 @@ public class PatronManagePanel extends JPanel {
 
         JPanel tablePanel = new JPanel(new BorderLayout(10, 10));
         JPanel searchBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
-        
+
         JLabel searchIcon = new JLabel();
         java.net.URL searchImgUrl = getClass().getResource("/images/search_32.png");
         if (searchImgUrl != null) {
@@ -141,13 +150,24 @@ public class PatronManagePanel extends JPanel {
             searchIcon.setText("🔍");
             searchIcon.setFont(new Font("Segoe UI", Font.BOLD, 16));
         }
-        
+
         JLabel searchLabel = new JLabel("Tìm Kiếm Độc Giả: ");
         searchLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
         searchLabel.setForeground(new Color(30, 41, 59));
 
         tf_search_Patron = new JTextField(25);
         styleTextField(tf_search_Patron);
+        tf_search_Patron.getDocument().addDocumentListener(new DocumentListener() {
+            @Override public void insertUpdate(DocumentEvent e) { applySearch(tf_search_Patron.getText()); }
+            @Override public void removeUpdate(DocumentEvent e) { applySearch(tf_search_Patron.getText()); }
+            @Override public void changedUpdate(DocumentEvent e) { applySearch(tf_search_Patron.getText()); }
+            private void applySearch(String str) {
+                if (sorter != null) {
+                    if (str == null || str.isEmpty()) sorter.setRowFilter(null);
+                    else sorter.setRowFilter(RowFilter.regexFilter("(?i)" + str));
+                }
+            }
+        });
 
         searchBar.add(searchIcon);
         searchBar.add(searchLabel);
@@ -181,20 +201,12 @@ public class PatronManagePanel extends JPanel {
             if (response != null && response.getData() instanceof DefaultTableModel) {
                 DefaultTableModel model = (DefaultTableModel) response.getData();
                 sorter = new TableRowSorter<>(model);
-                tbl_Patron.setRowSorter(sorter);
-
-                tf_search_Patron.getDocument().addDocumentListener(new DocumentListener() {
-                    @Override public void insertUpdate(DocumentEvent e) { search(tf_search_Patron.getText()); }
-                    @Override public void removeUpdate(DocumentEvent e) { search(tf_search_Patron.getText()); }
-                    @Override public void changedUpdate(DocumentEvent e) { search(tf_search_Patron.getText()); }
-
-                    private void search(String str) {
-                        if (str.length() == 0) sorter.setRowFilter(null);
-                        else sorter.setRowFilter(RowFilter.regexFilter("(?i)" + str));
-                    }
-                });
-
                 tbl_Patron.setModel(model);
+                tbl_Patron.setRowSorter(sorter);
+                String currentSearch = tf_search_Patron.getText();
+                if (currentSearch != null && !currentSearch.isEmpty()) {
+                    sorter.setRowFilter(RowFilter.regexFilter("(?i)" + currentSearch));
+                }
                 tbl_Patron.getTableHeader().setDefaultRenderer(new CustomHeaderRenderer());
                 tbl_Patron.setFont(new Font("Segoe UI", Font.PLAIN, 13));
                 tbl_Patron.setRowHeight(34);
@@ -215,11 +227,21 @@ public class PatronManagePanel extends JPanel {
             int modelRow = tbl_Patron.convertRowIndexToModel(selectedRow);
             DefaultTableModel model = (DefaultTableModel) tbl_Patron.getModel();
 
-            tf_ID_Patron.setText(String.valueOf(model.getValueAt(modelRow, 0)));
+            int patronId = Integer.parseInt(String.valueOf(model.getValueAt(modelRow, 0)));
+            if (!controller.acquireLock(this, "patron_account", patronId)) {
+                clearPatronFields();
+                btn_update_Patron.setEnabled(false);
+                btn_delete_Patron.setEnabled(false);
+                return;
+            }
+            btn_update_Patron.setEnabled(true);
+            btn_delete_Patron.setEnabled(true);
+
+            tf_ID_Patron.setText(String.valueOf(patronId));
             tf_fname_Patron.setText(String.valueOf(model.getValueAt(modelRow, 1)));
             tf_lname_Patron.setText(String.valueOf(model.getValueAt(modelRow, 2)));
             tf_email_Patron.setText(String.valueOf(model.getValueAt(modelRow, 3)));
-            
+
             String statusStr = String.valueOf(model.getValueAt(modelRow, 4));
             checkBox_Patron.setSelected(statusStr.equalsIgnoreCase("Available") || statusStr.equalsIgnoreCase("true") || statusStr.equalsIgnoreCase("1"));
 
@@ -227,6 +249,36 @@ public class PatronManagePanel extends JPanel {
                 String roleVal = String.valueOf(model.getValueAt(modelRow, 5));
                 cb_role_Patron.setSelectedItem(roleVal.equalsIgnoreCase("ADMIN") ? "ADMIN" : "PATRON");
             }
+        }
+    }
+
+    private void btn_create_PatronActionPerformed() {
+        String fname = tf_fname_Patron.getText().trim();
+        String lname = tf_lname_Patron.getText().trim();
+        String email = tf_email_Patron.getText().trim();
+        String pass = tf_pass_Patron.getText().trim();
+
+        if (fname.isEmpty() || lname.isEmpty() || email.isEmpty() || pass.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Vui lòng nhập đầy đủ Họ, Tên, Email và Mật khẩu!");
+            return;
+        }
+
+        Patron patron = new Patron();
+        patron.setFirstName(fname);
+        patron.setLastName(lname);
+        patron.setEmail(email);
+        patron.setPassword(pass);
+        patron.setStatus(checkBox_Patron.isSelected());
+        patron.setRole(String.valueOf(cb_role_Patron.getSelectedItem()));
+
+        try {
+            Response response = controller.createPatronController(patron);
+            if (response != null) {
+                JOptionPane.showMessageDialog(this, response.getData());
+                btn_refresh_PatronActionPerformed();
+            }
+        } catch (RemoteException e) {
+            e.printStackTrace();
         }
     }
 
@@ -242,6 +294,10 @@ public class PatronManagePanel extends JPanel {
         patron.setFirstName(tf_fname_Patron.getText().trim());
         patron.setLastName(tf_lname_Patron.getText().trim());
         patron.setEmail(tf_email_Patron.getText().trim());
+        String pass = tf_pass_Patron.getText().trim();
+        if (!pass.isEmpty()) {
+            patron.setPassword(pass);
+        }
         patron.setStatus(checkBox_Patron.isSelected());
         patron.setRole(String.valueOf(cb_role_Patron.getSelectedItem()));
 
@@ -250,10 +306,30 @@ public class PatronManagePanel extends JPanel {
             if (response != null) {
                 JOptionPane.showMessageDialog(this, response.getData());
                 btn_refresh_PatronActionPerformed();
-                showTablePatrons();
             }
         } catch (RemoteException e) {
             e.printStackTrace();
+        }
+    }
+
+    private void btn_delete_PatronActionPerformed() {
+        String idText = tf_ID_Patron.getText().trim();
+        if (idText.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Vui lòng chọn độc giả cần xóa!");
+            return;
+        }
+
+        int confirm = JOptionPane.showConfirmDialog(this, "Bạn có chắc chắn muốn xóa độc giả ID " + idText + "?", "Xác nhận xóa", JOptionPane.YES_NO_OPTION);
+        if (confirm == JOptionPane.YES_OPTION) {
+            try {
+                Response response = controller.deleteControllerPatron(Integer.parseInt(idText));
+                if (response != null) {
+                    JOptionPane.showMessageDialog(this, response.getData());
+                    btn_refresh_PatronActionPerformed();
+                }
+            } catch (RemoteException e) {
+                e.printStackTrace();
+            }
         }
     }
 
@@ -282,7 +358,7 @@ public class PatronManagePanel extends JPanel {
         }
     }
 
-    private void btn_refresh_PatronActionPerformed() {
+    private void clearPatronFields() {
         tf_ID_Patron.setText("");
         tf_fname_Patron.setText("");
         tf_lname_Patron.setText("");
@@ -290,6 +366,13 @@ public class PatronManagePanel extends JPanel {
         tf_pass_Patron.setText("");
         checkBox_Patron.setSelected(true);
         cb_role_Patron.setSelectedItem("PATRON");
+    }
+
+    private void btn_refresh_PatronActionPerformed() {
+        controller.releaseCurrentLock();
+        clearPatronFields();
+        btn_update_Patron.setEnabled(true);
+        btn_delete_Patron.setEnabled(true);
         showTablePatrons();
     }
 
@@ -306,7 +389,7 @@ public class PatronManagePanel extends JPanel {
         btn.setFocusPainted(false);
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btn.setPreferredSize(new Dimension(135, 40));
-        
+
         if (iconPath != null) {
             java.net.URL imgUrl = getClass().getResource(iconPath);
             if (imgUrl != null) {
@@ -322,5 +405,3 @@ public class PatronManagePanel extends JPanel {
         tf.setMargin(new Insets(4, 8, 4, 8));
     }
 }
-
-

@@ -109,6 +109,17 @@ public class CategoryManagePanel extends JPanel {
 
         tf_search_Category = new JTextField(25);
         styleTextField(tf_search_Category);
+        tf_search_Category.getDocument().addDocumentListener(new DocumentListener() {
+            @Override public void insertUpdate(DocumentEvent e) { applySearch(tf_search_Category.getText()); }
+            @Override public void removeUpdate(DocumentEvent e) { applySearch(tf_search_Category.getText()); }
+            @Override public void changedUpdate(DocumentEvent e) { applySearch(tf_search_Category.getText()); }
+            private void applySearch(String str) {
+                if (sorter != null) {
+                    if (str == null || str.isEmpty()) sorter.setRowFilter(null);
+                    else sorter.setRowFilter(RowFilter.regexFilter("(?i)" + str));
+                }
+            }
+        });
         searchBar.add(searchIcon);
         searchBar.add(tf_search_Category);
 
@@ -133,20 +144,12 @@ public class CategoryManagePanel extends JPanel {
             if (response != null && response.getData() instanceof DefaultTableModel) {
                 DefaultTableModel model = (DefaultTableModel) response.getData();
                 sorter = new TableRowSorter<>(model);
-                tbl_Category.setRowSorter(sorter);
-
-                tf_search_Category.getDocument().addDocumentListener(new DocumentListener() {
-                    @Override public void insertUpdate(DocumentEvent e) { search(tf_search_Category.getText()); }
-                    @Override public void removeUpdate(DocumentEvent e) { search(tf_search_Category.getText()); }
-                    @Override public void changedUpdate(DocumentEvent e) { search(tf_search_Category.getText()); }
-
-                    private void search(String str) {
-                        if (str.length() == 0) sorter.setRowFilter(null);
-                        else sorter.setRowFilter(RowFilter.regexFilter("(?i)" + str));
-                    }
-                });
-
                 tbl_Category.setModel(model);
+                tbl_Category.setRowSorter(sorter);
+                String currentSearch = tf_search_Category.getText();
+                if (currentSearch != null && !currentSearch.isEmpty()) {
+                    sorter.setRowFilter(RowFilter.regexFilter("(?i)" + currentSearch));
+                }
                 tbl_Category.getTableHeader().setDefaultRenderer(new CustomHeaderRenderer());
                 tbl_Category.setRowHeight(32);
                 tbl_Category.setDefaultEditor(Object.class, null);
@@ -166,7 +169,18 @@ public class CategoryManagePanel extends JPanel {
             int modelRow = tbl_Category.convertRowIndexToModel(selectedRow);
             DefaultTableModel model = (DefaultTableModel) tbl_Category.getModel();
 
-            tf_ID_Category.setText(String.valueOf(model.getValueAt(modelRow, 0)));
+            int categoryId = Integer.parseInt(String.valueOf(model.getValueAt(modelRow, 0)));
+            if (!controller.acquireLock(this, "category", categoryId)) {
+                tf_ID_Category.setText("");
+                tf_name_Category.setText("");
+                btn_update_Category.setEnabled(false);
+                btn_delete_Category.setEnabled(false);
+                return;
+            }
+            btn_update_Category.setEnabled(true);
+            btn_delete_Category.setEnabled(true);
+
+            tf_ID_Category.setText(String.valueOf(categoryId));
             tf_name_Category.setText(String.valueOf(model.getValueAt(modelRow, 1)));
         }
     }
@@ -241,8 +255,11 @@ public class CategoryManagePanel extends JPanel {
     }
 
     private void btn_refresh_CategoryActionPerformed() {
+        controller.releaseCurrentLock();
         tf_ID_Category.setText("");
         tf_name_Category.setText("");
+        btn_update_Category.setEnabled(true);
+        btn_delete_Category.setEnabled(true);
         showTableCategory();
     }
 

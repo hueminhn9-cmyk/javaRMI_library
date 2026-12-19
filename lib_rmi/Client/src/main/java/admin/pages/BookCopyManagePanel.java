@@ -550,7 +550,17 @@ public class BookCopyManagePanel extends JPanel {
             int modelRow = tbl_BookCopy.convertRowIndexToModel(selectedRow);
             DefaultTableModel model = (DefaultTableModel) tbl_BookCopy.getModel();
 
-            String idVal = String.valueOf(model.getValueAt(modelRow, 0));
+            int bookCopyId = Integer.parseInt(String.valueOf(model.getValueAt(modelRow, 0)));
+            if (!controller.acquireLock(this, "book_copy", bookCopyId)) {
+                clearBookCopyFields();
+                btn_update_BookCopy.setEnabled(false);
+                btn_delete_BookCopy.setEnabled(false);
+                return;
+            }
+            btn_update_BookCopy.setEnabled(true);
+            btn_delete_BookCopy.setEnabled(true);
+
+            String idVal = String.valueOf(bookCopyId);
             tf_ID_BookCopy.setText(idVal);
             tf_barcode.setText("BC-00" + idVal);
             tf_year_BookCopy.setText(String.valueOf(model.getValueAt(modelRow, 2)));
@@ -651,12 +661,21 @@ public class BookCopyManagePanel extends JPanel {
         }
     }
 
-    private void btn_refresh_BookCopyActionPerformed() {
+    private void clearBookCopyFields() {
         tf_ID_BookCopy.setText("");
         tf_barcode.setText("AUTO-GEN");
         tf_year_BookCopy.setText("");
         if (cb_book_BookCopy.getItemCount() > 0) cb_book_BookCopy.setSelectedIndex(0);
         if (cb_published_BookCopy.getItemCount() > 0) cb_published_BookCopy.setSelectedIndex(0);
+    }
+
+    private void btn_refresh_BookCopyActionPerformed() {
+        controller.releaseCurrentLock();
+        clearBookCopyFields();
+        btn_update_BookCopy.setEnabled(true);
+        btn_delete_BookCopy.setEnabled(true);
         showTableBookCopy();
+        showDataComboBoxBooks();
+        showDataComboBoxPublished();
     }
 }

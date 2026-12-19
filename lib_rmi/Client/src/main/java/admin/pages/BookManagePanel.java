@@ -400,7 +400,17 @@ public class BookManagePanel extends JPanel {
             int modelRow = tbl_Book.convertRowIndexToModel(selectedRow);
             DefaultTableModel model = (DefaultTableModel) tbl_Book.getModel();
 
-            tf_ID_Book.setText(String.valueOf(model.getValueAt(modelRow, 0)));
+            int bookId = Integer.parseInt(String.valueOf(model.getValueAt(modelRow, 0)));
+            if (!controller.acquireLock(this, "book", bookId)) {
+                clearBookFormFields();
+                btn_update_Book.setEnabled(false);
+                btn_delete_Book.setEnabled(false);
+                return;
+            }
+            btn_update_Book.setEnabled(true);
+            btn_delete_Book.setEnabled(true);
+
+            tf_ID_Book.setText(String.valueOf(bookId));
             tf_title_Book.setText(String.valueOf(model.getValueAt(modelRow, 1)));
 
             String categoryName = String.valueOf(model.getValueAt(modelRow, 2));
@@ -510,12 +520,21 @@ public class BookManagePanel extends JPanel {
         }
     }
 
-    private void btn_refresh_BookActionPerformed() {
+    private void clearBookFormFields() {
         tf_ID_Book.setText("");
         tf_title_Book.setText("");
         if (cb_category_Book.getItemCount() > 0) cb_category_Book.setSelectedIndex(0);
         if (cb_author_Book.getItemCount() > 0) cb_author_Book.setSelectedIndex(0);
+    }
+
+    private void btn_refresh_BookActionPerformed() {
+        controller.releaseCurrentLock();
+        clearBookFormFields();
+        btn_update_Book.setEnabled(true);
+        btn_delete_Book.setEnabled(true);
         showTableBook();
+        showDataComboBoxCategory();
+        showDataComboBoxAuthor();
     }
 
     private JButton createBtn(String text, String iconPath, Color bg) {

@@ -4,6 +4,7 @@ import common.model.*;
 import common.rmi.*;
 
 import javax.swing.*;
+import java.net.InetAddress;
 import java.net.MalformedURLException;
 import java.rmi.Naming;
 import java.rmi.NotBoundException;
@@ -14,41 +15,38 @@ public class ClientController {
     ClientInterface callbackObj;
 
     public ClientController() {
+        connectToServer(null);
+    }
+
+    public ClientController(ClientInterface client) {
+        connectToServer(client);
+    }
+
+    private void connectToServer(ClientInterface client) {
         try {
+            configureClientHostname();
             libraryRemote = (LibraryRemote) Naming
                     .lookup("rmi://" + Config.IP_SERVER + ":" + Config.PORT_SERVER + "/api");
 
-            // register for callback
-        } catch (NotBoundException e) {
-            JOptionPane.showMessageDialog(null, "Error to Connect with Server", "Error", JOptionPane.WARNING_MESSAGE);
-            throw new RuntimeException(e);
-        } catch (MalformedURLException e) {
-            JOptionPane.showMessageDialog(null, "Error to Connect with Server", "Error", JOptionPane.WARNING_MESSAGE);
-            throw new RuntimeException(e);
-        } catch (RemoteException e) {
-            JOptionPane.showMessageDialog(null, "Error to Connect with Server", "Error", JOptionPane.WARNING_MESSAGE);
+            if (client != null) {
+                callbackObj = client;
+                libraryRemote.registerForCallback(callbackObj);
+                System.out.println("Registered for callback.");
+            }
+        } catch (NotBoundException | MalformedURLException | RemoteException e) {
+            JOptionPane.showMessageDialog(null, "Error to Connect with Server: " + e.getMessage(), "Error", JOptionPane.WARNING_MESSAGE);
             throw new RuntimeException(e);
         }
     }
 
-    public ClientController(ClientInterface client) {
+    private void configureClientHostname() {
         try {
-            libraryRemote = (LibraryRemote) Naming
-                    .lookup("rmi://" + Config.IP_SERVER + ":" + Config.PORT_SERVER + "/api");
-
-            // register for callback
-            callbackObj = client;
-            libraryRemote.registerForCallback(callbackObj);
-            System.out.println("Registered for callback.");
-        } catch (NotBoundException e) {
-            JOptionPane.showMessageDialog(null, "Error to Connect with Server", "Error", JOptionPane.WARNING_MESSAGE);
-            throw new RuntimeException(e);
-        } catch (MalformedURLException e) {
-            JOptionPane.showMessageDialog(null, "Error to Connect with Server", "Error", JOptionPane.WARNING_MESSAGE);
-            throw new RuntimeException(e);
-        } catch (RemoteException e) {
-            JOptionPane.showMessageDialog(null, "Error to Connect with Server", "Error", JOptionPane.WARNING_MESSAGE);
-            throw new RuntimeException(e);
+            if (Config.IP_CLIENT != null && !Config.IP_CLIENT.trim().isEmpty()) {
+                System.setProperty("java.rmi.server.hostname", Config.IP_CLIENT.trim());
+            } else if (!"localhost".equalsIgnoreCase(Config.IP_SERVER) && !"127.0.0.1".equals(Config.IP_SERVER)) {
+                System.setProperty("java.rmi.server.hostname", InetAddress.getLocalHost().getHostAddress());
+            }
+        } catch (Exception ignored) {
         }
     }
 
@@ -58,7 +56,7 @@ public class ClientController {
     }
 
     public Response registerClient(Patron patron) throws RemoteException {
-        return libraryRemote.createPatron(patron, false);
+        return libraryRemote.registerClient(patron);
     }
 
     public Response getNotificationByPatronId(int patron_id) throws RemoteException {
@@ -66,27 +64,25 @@ public class ClientController {
     }
 
     public Response getBookForSearchController() throws RemoteException {
-        Response response = libraryRemote.getBooksForSearch();
-        return response;
+        return libraryRemote.getBooksForSearch();
     }
 
     public Response getCheckoutsClient(int patron_id) throws RemoteException {
-        Response response = libraryRemote.getCheckoutsClient(patron_id);
-        return response;
+        return libraryRemote.getCheckoutsClient(patron_id);
     }
 
     public Response clientBorrowBookCopy(Checkout checkout) throws RemoteException {
-        Response response = libraryRemote.createCheckout(checkout, false);
-        return response;
+        return libraryRemote.createCheckout(checkout, false);
     }
 
     public void exit() throws RemoteException {
-        libraryRemote.unregisterForCallback(callbackObj);
+        if (libraryRemote != null && callbackObj != null) {
+            libraryRemote.unregisterForCallback(callbackObj);
+        }
     }
 
     public Response clientReturnBookCopy(int checkout_id) throws RemoteException {
-        Response response = libraryRemote.deleteCheckout(checkout_id, false);
-        return response;
+        return libraryRemote.deleteCheckout(checkout_id, false);
     }
 
     public Response updatePatronAccount(Patron patron) throws RemoteException {

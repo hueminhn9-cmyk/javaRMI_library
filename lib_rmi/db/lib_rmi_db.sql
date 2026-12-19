@@ -231,6 +231,36 @@ CREATE TRIGGER `trg_db_log_delete_patron_account` AFTER DELETE ON `patron_accoun
   INSERT INTO `db_log` (`table_name`, `action`) VALUES ('patron_account', 'DELETE');
 END$$
 
+CREATE TRIGGER `trg_db_log_insert_checkout` AFTER INSERT ON `checkout` FOR EACH ROW BEGIN
+  INSERT INTO `db_log` (`table_name`, `action`) VALUES ('checkout', 'INSERT');
+END$$
+CREATE TRIGGER `trg_db_log_update_checkout` AFTER UPDATE ON `checkout` FOR EACH ROW BEGIN
+  INSERT INTO `db_log` (`table_name`, `action`) VALUES ('checkout', 'UPDATE');
+END$$
+CREATE TRIGGER `trg_db_log_delete_checkout` AFTER DELETE ON `checkout` FOR EACH ROW BEGIN
+  INSERT INTO `db_log` (`table_name`, `action`) VALUES ('checkout', 'DELETE');
+END$$
+
+CREATE TRIGGER `trg_db_log_insert_hold` AFTER INSERT ON `hold` FOR EACH ROW BEGIN
+  INSERT INTO `db_log` (`table_name`, `action`) VALUES ('hold', 'INSERT');
+END$$
+CREATE TRIGGER `trg_db_log_update_hold` AFTER UPDATE ON `hold` FOR EACH ROW BEGIN
+  INSERT INTO `db_log` (`table_name`, `action`) VALUES ('hold', 'UPDATE');
+END$$
+CREATE TRIGGER `trg_db_log_delete_hold` AFTER DELETE ON `hold` FOR EACH ROW BEGIN
+  INSERT INTO `db_log` (`table_name`, `action`) VALUES ('hold', 'DELETE');
+END$$
+
+CREATE TRIGGER `trg_db_log_insert_notification` AFTER INSERT ON `notification` FOR EACH ROW BEGIN
+  INSERT INTO `db_log` (`table_name`, `action`) VALUES ('notification', 'INSERT');
+END$$
+CREATE TRIGGER `trg_db_log_update_notification` AFTER UPDATE ON `notification` FOR EACH ROW BEGIN
+  INSERT INTO `db_log` (`table_name`, `action`) VALUES ('notification', 'UPDATE');
+END$$
+CREATE TRIGGER `trg_db_log_delete_notification` AFTER DELETE ON `notification` FOR EACH ROW BEGIN
+  INSERT INTO `db_log` (`table_name`, `action`) VALUES ('notification', 'DELETE');
+END$$
+
 DELIMITER ;
 
 -- ========================================================

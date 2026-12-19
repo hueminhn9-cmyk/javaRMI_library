@@ -85,6 +85,11 @@ public interface LibraryRemote extends Remote {
     public void deleteLog(int id, boolean isCallFromSever) throws RemoteException;
     public void deleteAllLog(boolean isCallFromSever) throws RemoteException;
     public boolean checkLog(String table_name, int col_id) throws RemoteException;
+    public boolean checkLogForOwner(String table_name, int col_id, String ip, String username) throws RemoteException;
+    public void updateLogByTarget(String table_name, int oldColId, Log newLog, boolean isCallFromSever) throws RemoteException;
+    public void deleteLogByTarget(String table_name, int col_id, String ip, String username, boolean isCallFromSever) throws RemoteException;
+    public void deleteLogsForRecord(String table_name, int col_id, boolean isCallFromSever) throws RemoteException;
+    public void deleteLogsByOwner(String ip, String username, boolean isCallFromSever) throws RemoteException;
 
     // Authentication & Registration
     public Response loginClient(Patron patron) throws RemoteException;

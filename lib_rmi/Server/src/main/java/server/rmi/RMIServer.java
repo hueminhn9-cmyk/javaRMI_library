@@ -2,8 +2,6 @@ package server.rmi;
 
 import common.rmi.*;
 
-
-
 import java.net.MalformedURLException;
 import java.net.UnknownHostException;
 import java.rmi.Naming;
@@ -11,28 +9,25 @@ import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.sql.SQLException;
 
-
 public class RMIServer {
     public static void main(String[] args) {
         try {
+            Config.applyArgs(args);
+
             System.setProperty("java.rmi.server.hostname", Config.IP_SERVER);
             LibraryImpl server = new LibraryImpl();
             LocateRegistry.createRegistry(Config.PORT_SERVER);
 
-            // Đăng ký đối tượng này với rmiregistry
-            Naming.rebind("rmi://" + Config.IP_SERVER + ":" + Config.PORT_SERVER + "/api", server);
+            String localUrl = "rmi://" + Config.IP_SERVER + ":" + Config.PORT_SERVER + "/api";
+            Naming.rebind(localUrl, server);
 
-
-            System.out.println(">>>>> INFO: RMI Server started !");
-            System.out.println("rmi://" + Config.IP_SERVER + ":" + Config.PORT_SERVER + "/api");
-
-
-
-
-
-
-
-
+            System.out.println(">>>>> INFO: RMI Server started!");
+            System.out.println("      Local RMI URL : " + localUrl);
+            if (Config.IP_SERVER_2 != null && !Config.IP_SERVER_2.trim().isEmpty()) {
+                System.out.println("      Peer RMI URL  : rmi://" + Config.IP_SERVER_2 + ":" + Config.PORT_SERVER_2 + "/api");
+            } else {
+                System.out.println("      Peer RMI URL  : (disabled - standalone mode)");
+            }
         } catch (RemoteException e) {
             e.printStackTrace();
         } catch (UnknownHostException e) {
@@ -43,5 +38,4 @@ public class RMIServer {
             throw new RuntimeException(e);
         }
     }
-
 }

@@ -8,6 +8,7 @@ import javax.swing.border.MatteBorder;
 import java.awt.*;
 
 public class MasterDataPanel extends JPanel {
+    private ManagerController controller;
     private CardLayout cardLayout;
     private JPanel cardPanel;
 
@@ -20,6 +21,7 @@ public class MasterDataPanel extends JPanel {
     private PublisherManagePanel publisherPanel;
 
     public MasterDataPanel(ManagerController controller, AuthorManagePanel authorPanel, CategoryManagePanel categoryPanel, PublisherManagePanel publisherPanel) {
+        this.controller = controller;
         this.authorPanel = authorPanel;
         this.categoryPanel = categoryPanel;
         this.publisherPanel = publisherPanel;
@@ -80,6 +82,9 @@ public class MasterDataPanel extends JPanel {
     }
 
     public void switchSubTab(String tabKey) {
+        if (controller != null) {
+            controller.releaseCurrentLock();
+        }
         setButtonState(btnAuthor, "AUTHOR".equals(tabKey));
         setButtonState(btnCategory, "CATEGORY".equals(tabKey));
         setButtonState(btnPublisher, "PUBLISHER".equals(tabKey));

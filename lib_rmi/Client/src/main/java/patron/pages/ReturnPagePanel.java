@@ -106,6 +106,17 @@ public class ReturnPagePanel extends JPanel {
 
         tf_Search_Return = new JTextField();
         UIStyleHelper.styleTextField(tf_Search_Return);
+        tf_Search_Return.getDocument().addDocumentListener(new DocumentListener() {
+            @Override public void insertUpdate(DocumentEvent e) { applySearch(tf_Search_Return.getText()); }
+            @Override public void removeUpdate(DocumentEvent e) { applySearch(tf_Search_Return.getText()); }
+            @Override public void changedUpdate(DocumentEvent e) { applySearch(tf_Search_Return.getText()); }
+            private void applySearch(String str) {
+                if (sorter != null) {
+                    if (str == null || str.isEmpty()) sorter.setRowFilter(null);
+                    else sorter.setRowFilter(RowFilter.regexFilter("(?i)" + str));
+                }
+            }
+        });
 
         searchBarPanel.add(lblSearch, BorderLayout.WEST);
         searchBarPanel.add(tf_Search_Return, BorderLayout.CENTER);
@@ -164,26 +175,12 @@ public class ReturnPagePanel extends JPanel {
             if (response != null && response.getData() instanceof DefaultTableModel) {
                 DefaultTableModel model = (DefaultTableModel) response.getData();
                 sorter = new TableRowSorter<>(model);
-                tbl_Profile.setRowSorter(sorter);
-
-                tf_Search_Return.getDocument().addDocumentListener(new DocumentListener() {
-                    @Override
-                    public void insertUpdate(DocumentEvent e) { search(tf_Search_Return.getText()); }
-                    @Override
-                    public void removeUpdate(DocumentEvent e) { search(tf_Search_Return.getText()); }
-                    @Override
-                    public void changedUpdate(DocumentEvent e) { search(tf_Search_Return.getText()); }
-
-                    private void search(String str) {
-                        if (str.length() == 0) {
-                            sorter.setRowFilter(null);
-                        } else {
-                            sorter.setRowFilter(RowFilter.regexFilter("(?i)" + str));
-                        }
-                    }
-                });
-
                 tbl_Profile.setModel(model);
+                tbl_Profile.setRowSorter(sorter);
+                String currentSearch = tf_Search_Return.getText();
+                if (currentSearch != null && !currentSearch.isEmpty()) {
+                    sorter.setRowFilter(RowFilter.regexFilter("(?i)" + currentSearch));
+                }
                 tbl_Profile.setDefaultEditor(Object.class, null);
                 UIStyleHelper.styleTable(tbl_Profile, sp_Profile);
             }

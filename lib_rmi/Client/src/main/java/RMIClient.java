@@ -1,10 +1,12 @@
 import admin.AdminApp;
+import common.rmi.Config;
 import patron.PatronApp;
 
 import javax.swing.*;
 
 public class RMIClient {
     public static void main(String[] args) {
+        Config.applyArgs(args);
         try {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
         } catch (Exception e) {
